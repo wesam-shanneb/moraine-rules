@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "version": "2026.11.25.5",
+  "platforms": {
+    "chatgpt": {
+      "name": "ChatGPT",
+      "hosts": [
+        "chatgpt.com",
+        "chat.openai.com"
+      ],
+      "chatPath": "^/(c|g/[^/]+/c)/",
+      "titleStrip": "\\s*[-|]\\s*ChatGPT\\s*$",
+      "read": {
+        "scroller": [
+          "[data-mcp-app-scroll-host]",
+          "[role=\"region\"][aria-label=\"Conversation\"]"
+        ],
+        "strategies": [
+          {
+            "id": "chatgpt-units-2026",
+            "units": "[data-content-search-unit-key]",
+            "key": {
+              "attr": "data-content-search-unit-key"
+            },
+            "role": [
+              {
+                "attr": "data-content-search-unit-key",
+                "match": ":(user|u)$",
+                "value": "user"
+              },
+              {
+                "attr": "data-content-search-unit-key",
+                "match": ":(assistant|a)$",
+                "value": "assistant"
+              },
+              {
+                "child": "[data-conversation-role]",
+                "attr": "data-conversation-role"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-user-message-bubble]"
+              ],
+              "assistant": [
+                "[data-response-body]",
+                "[data-markdown-text-style]",
+                ".markdown"
+              ]
+            }
+          },
+          {
+            "id": "chatgpt-author-role",
+            "units": "[data-message-author-role]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              }
+            ],
+            "body": {
+              "user": [
+                ".whitespace-pre-wrap"
+              ],
+              "assistant": [
+                ".markdown",
+                "[data-markdown-text-style]"
+              ]
+            }
+          },
+          {
+            "id": "chatgpt-role-headings",
+            "units": "main article, main [role=\"article\"], main [data-testid^=\"conversation-turn\"]",
+            "outermost": true,
+            "role": [
+              {
+                "headingText": "^\\s*You said",
+                "value": "user"
+              },
+              {
+                "headingText": "^\\s*ChatGPT said",
+                "value": "assistant"
+              },
+              {
+                "child": "[data-message-author-role]",
+                "attr": "data-message-author-role"
+              },
+              {
+                "child": "[data-conversation-role]",
+                "attr": "data-conversation-role"
+              }
+            ]
+          },
+          {
+            "id": "chatgpt-text-markers",
+            "type": "markers",
+            "scope": "main",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^ChatGPT said:?$"
+            },
+            "stop": [
+              "^ChatGPT can make mistakes"
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][aria-label*=\"attach files\" i]",
+          "input[type=\"file\"][aria-label*=\"upload\" i]",
+          "input[type=\"file\"][multiple]:not([accept^=\"image\"]):not([accept^=\"video\"])",
+          "input[type=\"file\"]:not([accept^=\"image\"]):not([accept^=\"video\"])"
+        ],
+        "composer": [
+          "#prompt-textarea",
+          "[contenteditable=\"true\"].ProseMirror",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "claude": {
+      "name": "Claude",
+      "hosts": [
+        "claude.ai"
+      ],
+      "chatPath": "^/chat/",
+      "titleStrip": "\\s*[-|]\\s*Claude\\s*$",
+      "read": {
+        "loadMore": {
+          "buttonText": "load earlier messages"
+        },
+        "scroller": [],
+        "strategies": [
+          {
+            "id": "claude-feed-articles",
+            "units": "[role=\"feed\"] article, [role=\"feed\"] [role=\"article\"]",
+            "outermost": true,
+            "key": {
+              "ariaLabel": "Message\\s+(\\d+)\\s+of\\s+(\\d+)"
+            },
+            "role": [
+              {
+                "headingText": "^\\s*You said",
+                "value": "user"
+              },
+              {
+                "headingText": "^\\s*Claude (responded|said)",
+                "value": "assistant"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "attr": "aria-label",
+                "match": "streaming",
+                "value": "assistant"
+              },
+              {
+                "matches": ".font-claude-response, .font-claude-message",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "claude-testids",
+            "units": "[data-testid=\"user-message\"], .font-claude-response, .font-claude-message",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".font-claude-response, .font-claude-message",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "claude-main-articles",
+            "units": "main article, main [role=\"article\"]",
+            "outermost": true,
+            "key": {
+              "ariaLabel": "Message\\s+(\\d+)\\s+of\\s+(\\d+)"
+            },
+            "role": [
+              {
+                "headingText": "^\\s*You said",
+                "value": "user"
+              },
+              {
+                "headingText": "^\\s*Claude",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "claude-text-markers",
+            "type": "markers",
+            "scope": "[role=\"feed\"], main",
+            "markers": {
+              "user": "^You said:",
+              "assistant": "^Claude (responded|said):"
+            },
+            "stripMarkerLine": true,
+            "stop": [
+              "^Claude is AI and can make mistakes"
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 20,
+        "fileInput": [
+          "input[type=\"file\"][data-testid*=\"file-upload\" i]",
+          "input[type=\"file\"][aria-label*=\"upload files\" i]",
+          "input[type=\"file\"][multiple]:not([accept^=\"image\"]):not([accept^=\"video\"])",
+          "input[type=\"file\"]:not([accept^=\"image\"]):not([accept^=\"video\"])"
+        ],
+        "composer": [
+          "[contenteditable=\"true\"].ProseMirror",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "fieldset [contenteditable=\"true\"]",
+          "textarea"
+        ]
+      }
+    },
+    "grok": {
+      "name": "Grok",
+      "hosts": [
+        "grok.com"
+      ],
+      "chatPath": "^/(c|chat)/",
+      "titleStrip": "\\s*[-|]\\s*Grok\\s*$",
+      "read": {
+        "scroller": [
+          "[data-testid=\"chat-transcript-scroller\"]",
+          "[role=\"log\"][aria-label=\"Conversation\"]"
+        ],
+        "strategies": [
+          {
+            "id": "grok-response-rows",
+            "units": "[id^=\"response-\"]",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "matches": "[data-user-message-row]",
+                "value": "user"
+              },
+              {
+                "attr": "id",
+                "match": "^response-",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                ".message-bubble",
+                ".response-content-markdown"
+              ]
+            }
+          },
+          {
+            "id": "grok-author-attr",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "grok-bubbles",
+            "units": ".message-bubble",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".response-content-markdown, .markdown, .prose",
+                "value": "assistant"
+              },
+              {
+                "matches": ".whitespace-pre-wrap",
+                "value": "user"
+              }
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "div.tiptap.ProseMirror[contenteditable=\"true\"]",
+          "[contenteditable=\"true\"][aria-label*=\"Grok\" i]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "hosts": [
+        "gemini.google.com"
+      ],
+      "chatPath": "^(/u/\\d+)?/(app|gem/[^/]+)/[\\w-]+",
+      "titleStrip": "\\s*[-|]\\s*(Google )?Gemini\\s*$",
+      "read": {
+        "scroller": [
+          "infinite-scroller[data-test-id=\"chat-history-container\"]",
+          "infinite-scroller.chat-history"
+        ],
+        "scrollTopLoads": true,
+        "virtual": false,
+        "strategies": [
+          {
+            "id": "gemini-turn-elements",
+            "units": "user-query, model-response",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "user-query-content, .query-text",
+                "value": "user"
+              },
+              {
+                "matches": "message-content, response-container",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".query-text",
+                "user-query-content"
+              ],
+              "assistant": [
+                "message-content .markdown",
+                "message-content",
+                "response-container"
+              ]
+            }
+          },
+          {
+            "id": "gemini-containers",
+            "units": ".conversation-container .query-text, .conversation-container .markdown",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "class",
+                "match": "(^|\\s)query-text(\\s|$)",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "(^|\\s)markdown(\\s|$)",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "gemini-text-markers",
+            "type": "markers",
+            "scope": "chat-window, main",
+            "markers": {
+              "user": "^You said\\b",
+              "assistant": "^Gemini said\\b"
+            },
+            "stripMarkerLine": true,
+            "stop": [
+              "^Gemini (can make mistakes|is AI)"
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [],
+        "composer": [
+          "rich-textarea .ql-editor[contenteditable=\"true\"]",
+          ".ql-editor[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    }
+  }
+}
