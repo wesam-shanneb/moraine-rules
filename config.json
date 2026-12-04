@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.04.3",
+  "version": "2026.12.04.4",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -1332,7 +1332,9 @@
       "hosts": [
         "www.kimi.com",
         "kimi.com",
-        "kimi.moonshot.cn"
+        "kimi.moonshot.cn",
+        "www.kimi.ai",
+        "kimi.ai"
       ],
       "chatPath": "^/(chat|share)/",
       "titleStrip": "\\s*-\\s*Kimi\\s*$",
