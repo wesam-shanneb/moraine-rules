@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.04.2",
+  "version": "2026.12.04.3",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -561,7 +561,7 @@
         "copilot.cloud.microsoft",
         "m365.cloud.microsoft"
       ],
-      "chatPath": "^/(chats|pages)/",
+      "chatPath": "^/(chats?|pages)/",
       "titleStrip": "^(Microsoft )?Copilot:\\s*|\\s*[-|]\\s*(Microsoft )?Copilot\\s*$|\\s*[-|]?\\s*Your AI companion\\s*$",
       "read": {
         "scroller": [
