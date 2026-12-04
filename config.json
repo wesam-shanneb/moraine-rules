@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.11.25.5",
+  "version": "2026.12.04.1",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -11,6 +11,9 @@
       "chatPath": "^/(c|g/[^/]+/c)/",
       "titleStrip": "\\s*[-|]\\s*ChatGPT\\s*$",
       "read": {
+        "wheelNudge": true,
+        "lazyOlder": true,
+        "olderLoadMs": 2500,
         "scroller": [
           "[data-mcp-app-scroll-host]",
           "[role=\"region\"][aria-label=\"Conversation\"]"
@@ -18,11 +21,25 @@
         "strategies": [
           {
             "id": "chatgpt-units-2026",
-            "units": "[data-content-search-unit-key]",
+            "units": "[data-chatgpt-search-unit-key], [data-content-search-unit-key]",
+            "outermost": true,
             "key": {
-              "attr": "data-content-search-unit-key"
+              "attrs": [
+                "data-chatgpt-search-unit-key",
+                "data-content-search-unit-key"
+              ]
             },
             "role": [
+              {
+                "attr": "data-chatgpt-search-unit-key",
+                "match": ":(user|u)$",
+                "value": "user"
+              },
+              {
+                "attr": "data-chatgpt-search-unit-key",
+                "match": ":(assistant|a)$",
+                "value": "assistant"
+              },
               {
                 "attr": "data-content-search-unit-key",
                 "match": ":(user|u)$",
@@ -110,6 +127,12 @@
       },
       "drop": {
         "maxFiles": 10,
+        "rename": {
+          "button": "button[aria-label=\"Chat actions\"]",
+          "outside": "nav",
+          "item": "^Rename",
+          "input": "input[aria-label=\"Chat title\"]"
+        },
         "fileInput": [
           "input[type=\"file\"][aria-label*=\"attach files\" i]",
           "input[type=\"file\"][aria-label*=\"upload\" i]",
@@ -400,6 +423,2005 @@
           ".ql-editor[contenteditable=\"true\"]",
           "div[contenteditable=\"true\"][role=\"textbox\"]",
           "textarea"
+        ]
+      }
+    },
+    "perplexity": {
+      "name": "Perplexity",
+      "hosts": [
+        "www.perplexity.ai",
+        "perplexity.ai"
+      ],
+      "chatPath": "^/(search|page|thread)/",
+      "titleStrip": "\\s*[-|]\\s*Perplexity\\s*$",
+      "read": {
+        "scroller": [
+          ".max-w-threadContentWidth",
+          "[class*=\"threadContentWidth\"]",
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "perplexity-thread",
+            "units": "[class*=\"group/query\"], [data-testid=\"user-query\"], h1[class*=\"query\"], div[id^=\"markdown-content-\"]",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "matches": "[class*=\"group/query\"], [data-testid=\"user-query\"], h1[class*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[id^=\"markdown-content-\"], .prose",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".whitespace-pre-line",
+                "[data-renderer=\"lm\"]"
+              ],
+              "assistant": [
+                ".prose"
+              ]
+            }
+          },
+          {
+            "id": "perplexity-bubbles",
+            "units": "[class*=\"group/user-bubble\"], .prose",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[class*=\"group/user-bubble\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-renderer=\"lm\"]",
+                ".whitespace-pre-line"
+              ]
+            }
+          },
+          {
+            "id": "perplexity-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "perplexity-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "perplexity-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Perplexity (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "textFirst": true,
+        "plainText": true,
+        "fileInput": [
+          "input[type=\"file\"][multiple][accept]",
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "div#ask-input[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][data-lexical-editor=\"true\"]",
+          "textarea#ask-input",
+          "[data-testid=\"search-bar-input\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "copilot": {
+      "name": "Copilot",
+      "hosts": [
+        "copilot.microsoft.com",
+        "copilot.com",
+        "copilot.cloud.microsoft",
+        "m365.cloud.microsoft"
+      ],
+      "chatPath": "^/(chats|pages)/",
+      "titleStrip": "^(Microsoft )?Copilot:\\s*|\\s*[-|]\\s*(Microsoft )?Copilot\\s*$|\\s*[-|]?\\s*Your AI companion\\s*$",
+      "read": {
+        "scroller": [
+          "div[role=\"feed\"]",
+          "main"
+        ],
+        "scrollTopLoads": true,
+        "strategies": [
+          {
+            "id": "copilot-data-content",
+            "units": "[data-content=\"user-message\"], [data-content=\"ai-message\"]",
+            "outermost": true,
+            "key": {
+              "attrs": [
+                "id",
+                "data-message-id"
+              ]
+            },
+            "role": [
+              {
+                "matches": "[data-content=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-content=\"ai-message\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-testid=\"chatOutput\"]",
+                "[data-testid=\"user-message-content\"]"
+              ],
+              "assistant": [
+                "[data-testid=\"markdown-reply\"]",
+                "[data-testid=\"ai-message-body\"]",
+                "[data-testid=\"copilot-message-content\"]"
+              ]
+            }
+          },
+          {
+            "id": "copilot-testids",
+            "units": "[data-testid=\"user-message\"], [data-testid=\"ai-message\"], div[id^=\"user-message-\"]:not([id$=\"-title\"]), [class*=\"group/ai-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid=\"user-message\"], [id^=\"user-message-\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"ai-message\"], [class*=\"group/ai-message\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "assistant": [
+                "[data-testid=\"markdown-reply\"]",
+                "[data-testid=\"ai-message-body\"]"
+              ]
+            }
+          },
+          {
+            "id": "copilot-fluent",
+            "units": ".fai-UserMessage, .fai-CopilotMessage, [data-testid=\"chatQuestion\"], [data-testid=\"copilot-message-div\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".fai-UserMessage, [data-testid=\"chatQuestion\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".fai-CopilotMessage, [data-testid=\"copilot-message-div\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".fai-UserMessage__message"
+              ],
+              "assistant": [
+                ".fai-CopilotMessage__content"
+              ]
+            }
+          },
+          {
+            "id": "copilot-markers",
+            "type": "markers",
+            "scope": "div[role=\"feed\"], main",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Copilot said:?$"
+            },
+            "stripMarkerLine": true
+          },
+          {
+            "id": "copilot-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "copilot-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea#userInput",
+          "textarea[data-testid=\"composer-input\"]",
+          "textarea[placeholder*=\"Message Copilot\"]",
+          "div[data-testid=\"composer\"] textarea",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "deepseek": {
+      "name": "DeepSeek",
+      "hosts": [
+        "chat.deepseek.com"
+      ],
+      "chatPath": "^/(a/)?chat/s/|^/share/",
+      "titleStrip": "\\s*-\\s*DeepSeek\\s*$",
+      "read": {
+        "scroller": [
+          ".ds-virtual-list",
+          "main"
+        ],
+        "lazyOlder": true,
+        "strategies": [
+          {
+            "id": "deepseek-virtual-rows",
+            "units": ".ds-virtual-list [data-virtual-list-item-key], [data-message-id]",
+            "outermost": true,
+            "key": {
+              "attrs": [
+                "data-virtual-list-item-key",
+                "data-message-id"
+              ]
+            },
+            "role": [
+              {
+                "matches": ".ds-assistant-message-main-content, .ds-markdown, .ds-think-content",
+                "value": "assistant"
+              },
+              {
+                "matches": ".ds-message",
+                "value": "user"
+              }
+            ],
+            "body": {
+              "user": [
+                ".fbb737a4",
+                ".ds-collapsible-text",
+                ".ds-user-message",
+                ".ds-message"
+              ],
+              "assistant": [
+                ".ds-markdown.ds-assistant-message-main-content",
+                ".ds-assistant-message-main-content",
+                ".ds-markdown:not(.ds-think-content .ds-markdown)"
+              ]
+            }
+          },
+          {
+            "id": "deepseek-messages",
+            "units": ".ds-message",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".ds-assistant-message-main-content, .ds-markdown, .ds-think-content",
+                "value": "assistant"
+              },
+              {
+                "attr": "class",
+                "match": "ds-message",
+                "value": "user"
+              }
+            ],
+            "body": {
+              "user": [
+                ".fbb737a4",
+                ".ds-collapsible-text"
+              ],
+              "assistant": [
+                ".ds-markdown.ds-assistant-message-main-content",
+                ".ds-assistant-message-main-content",
+                ".ds-markdown:not(.ds-think-content .ds-markdown)"
+              ]
+            }
+          },
+          {
+            "id": "deepseek-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "deepseek-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "deepseek-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^DeepSeek (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea#chat-input",
+          "textarea[placeholder=\"Message DeepSeek\"]",
+          "textarea.ds-scroll-area",
+          ".ds-textarea textarea",
+          "textarea"
+        ]
+      }
+    },
+    "mistral": {
+      "name": "Le Chat",
+      "hosts": [
+        "chat.mistral.ai"
+      ],
+      "chatPath": "^/(chat|work)/",
+      "titleStrip": "\\s*[-|]\\s*(Le Chat|Mistral|Vibe).*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "mistral-author-role",
+            "units": "[data-message-author-role]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              }
+            ],
+            "body": {
+              "user": [
+                ".select-text",
+                ".whitespace-pre-wrap",
+                "[dir=\"auto\"]"
+              ],
+              "assistant": [
+                "[data-message-part-type=\"answer\"]"
+              ]
+            }
+          },
+          {
+            "id": "mistral-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "mistral-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "mistral-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Vibe (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[name=\"file-upload\"]",
+          "form input[type=\"file\"]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "textarea[name=\"message.text\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "poe": {
+      "name": "Poe",
+      "hosts": [
+        "poe.com"
+      ],
+      "chatPath": "^/(chat/|s/|[A-Za-z0-9_.-]+/?$)",
+      "titleStrip": "\\s*[-|]\\s*Poe\\s*$",
+      "read": {
+        "scroller": [
+          "[class*=\"ChatMessagesView_infiniteScroll\"]",
+          "[class*=\"ChatPageMain_container\"]",
+          "main"
+        ],
+        "scrollTopLoads": true,
+        "strategies": [
+          {
+            "id": "poe-message-rows",
+            "units": "[class*=\"ChatMessage_chatMessage\"], [class*=\"ChatMessage_messageRow\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[class*=\"Message_rightSideMessageBubble\"], [class*=\"Message_humanMessageBubble\"], [class*=\"Prose_presets_theme-on-accent\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[class*=\"Message_leftSideMessageBubble\"], [class*=\"Message_botMessageBubble\"], [class*=\"LeftSideMessageHeader\"], [class*=\"Prose_presets_theme-hi-contrast\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "[class*=\"Markdown_markdownContainer\"]",
+                "[class*=\"Message_messageTextContainer\"]",
+                "[class*=\"Prose_prose\"]",
+                "[class*=\"Message_plaintext\"]"
+              ]
+            }
+          },
+          {
+            "id": "poe-bubbles",
+            "units": "[class*=\"Message_rightSideMessageBubble\"], [class*=\"Message_humanMessageBubble\"], [class*=\"Message_leftSideMessageBubble\"], [class*=\"Message_botMessageBubble\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[class*=\"Message_rightSideMessageBubble\"], [class*=\"Message_humanMessageBubble\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[class*=\"Message_leftSideMessageBubble\"], [class*=\"Message_botMessageBubble\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "[class*=\"Markdown_markdownContainer\"]",
+                "[class*=\"Message_messageTextContainer\"]",
+                "[class*=\"Message_plaintext\"]"
+              ]
+            }
+          },
+          {
+            "id": "poe-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "poe-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "poe-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Poe (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "[class*=\"ChatMessageFileInputButton_input\"]",
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[class*=\"GrowingTextArea_textArea\"]",
+          "[class*=\"GrowingTextArea\"] textarea",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "meta": {
+      "name": "Meta AI",
+      "hosts": [
+        "www.meta.ai",
+        "meta.ai"
+      ],
+      "chatPath": "^/(prompt|c|chat)/",
+      "titleStrip": "\\s*[-|]\\s*Meta AI\\s*$",
+      "read": {
+        "scroller": [
+          "div.box-border[style*=\"--composer-overlap\"]",
+          ".overflow-y-auto",
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "meta-typed-messages",
+            "units": "[data-message-type=\"user\"], [data-testid=\"assistant-message\"]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "matches": "[data-message-type=\"user\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-slot=\"text\"]",
+                ".whitespace-pre-wrap"
+              ],
+              "assistant": [
+                ".markdown-content:last-of-type",
+                ".markdown-content",
+                ".ur-markdown",
+                ".prose"
+              ]
+            }
+          },
+          {
+            "id": "meta-message-ids",
+            "units": "[data-message-id$=\"_user\"], [data-message-id$=\"_assistant\"]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "attr": "data-message-id",
+                "match": "_user$",
+                "value": "user"
+              },
+              {
+                "attr": "data-message-id",
+                "match": "_assistant$",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-slot=\"text\"]"
+              ],
+              "assistant": [
+                ".markdown-content:last-of-type",
+                ".markdown-content"
+              ]
+            }
+          },
+          {
+            "id": "meta-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "meta-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "meta-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Meta AI (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "[contenteditable=\"true\"][role=\"textbox\"]",
+          "div[contenteditable=\"true\"].ProseMirror",
+          "div[contenteditable=\"true\"][data-lexical-editor=\"true\"]",
+          "div[contenteditable=\"true\"]",
+          "textarea"
+        ]
+      }
+    },
+    "qwen": {
+      "name": "Qwen",
+      "hosts": [
+        "chat.qwen.ai",
+        "qwen.ai",
+        "www.qwen.ai"
+      ],
+      "chatPath": "^/c/",
+      "titleStrip": "\\s*[-|]\\s*Qwen.*$",
+      "read": {
+        "scroller": [
+          "#chat-messages-scroll-container",
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "qwen-messages",
+            "units": ".qwen-chat-message",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "attr": "class",
+                "match": "qwen-chat-message-user",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "qwen-chat-message-(assistant|bot)",
+                "value": "assistant"
+              },
+              {
+                "matches": ".user-message-content",
+                "value": "user"
+              },
+              {
+                "matches": ".qwen-markdown, .response-message-box",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".user-message-content"
+              ],
+              "assistant": [
+                ".response-message-content.phase-answer",
+                ".qwen-markdown",
+                ".response-message-box"
+              ]
+            }
+          },
+          {
+            "id": "qwen-wrappers",
+            "units": ".chat-user-message-container-wrapper, .chat-assistant-message-container-wrapper",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".chat-user-message-container-wrapper",
+                "value": "user"
+              },
+              {
+                "matches": ".chat-assistant-message-container-wrapper",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".user-message-content"
+              ],
+              "assistant": [
+                ".response-message-content.phase-answer",
+                ".qwen-markdown"
+              ]
+            }
+          },
+          {
+            "id": "qwen-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "qwen-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "qwen-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Qwen (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input#filesUpload",
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea.message-input-textarea",
+          "textarea#chat-input",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "kimi": {
+      "name": "Kimi",
+      "hosts": [
+        "www.kimi.com",
+        "kimi.com",
+        "kimi.moonshot.cn"
+      ],
+      "chatPath": "^/(chat|share)/",
+      "titleStrip": "\\s*-\\s*Kimi\\s*$",
+      "read": {
+        "scroller": [
+          ".chat-content-list",
+          ".message-list",
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "kimi-content-items",
+            "units": ".chat-content-item",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "class",
+                "match": "chat-content-item-user",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "chat-content-item-assistant",
+                "value": "assistant"
+              },
+              {
+                "matches": ".user-content",
+                "value": "user"
+              },
+              {
+                "matches": ".markdown-container, .markdown",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".user-content"
+              ],
+              "assistant": [
+                ".markdown-container:not(.toolcall-content-text)",
+                ".markdown",
+                ".segment-content-box"
+              ]
+            }
+          },
+          {
+            "id": "kimi-segments",
+            "units": ".segment.segment-user, .segment.segment-assistant",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "class",
+                "match": "segment-user",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "segment-assistant",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".user-content",
+                ".segment-content"
+              ],
+              "assistant": [
+                ".segment-content-box",
+                ".markdown-body",
+                ".markdown-container:not(.toolcall-content-text)",
+                ".markdown"
+              ]
+            }
+          },
+          {
+            "id": "kimi-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "kimi-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "kimi-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Kimi (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "div.chat-editor-action input[type=\"file\"]",
+          "input.hidden-input",
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "div.chat-input-editor[contenteditable=\"true\"]",
+          "[data-testid=\"msh-chatinput-editor\"]",
+          "div[contenteditable=\"true\"][data-lexical-editor=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea"
+        ]
+      }
+    },
+    "duck": {
+      "name": "Duck.ai",
+      "hosts": [
+        "duck.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Duck\\.ai\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "duck-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "duck-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "duck-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Duck\\.ai (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "pi": {
+      "name": "Pi",
+      "hosts": [
+        "pi.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Pi\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "pi-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "pi-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "pi-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Pi (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "you": {
+      "name": "You.com",
+      "hosts": [
+        "you.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*You\\.com\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "you-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "you-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "you-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^You\\.com (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "phind": {
+      "name": "Phind",
+      "hosts": [
+        "www.phind.com",
+        "phind.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Phind\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "phind-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "phind-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "phind-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Phind (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "huggingface": {
+      "name": "HuggingChat",
+      "hosts": [
+        "huggingface.co"
+      ],
+      "chatPath": "^/chat",
+      "titleStrip": "\\s*[-|]\\s*HuggingChat\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "huggingface-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "huggingface-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "huggingface-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^HuggingChat (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "notebooklm": {
+      "name": "Gemini Notebook",
+      "hosts": [
+        "notebook.google.com",
+        "notebooklm.google.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*(Gemini )?Notebook(LM)?\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "notebooklm-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "notebooklm-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "notebooklm-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Notebook (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "aistudio": {
+      "name": "AI Studio",
+      "hosts": [
+        "aistudio.google.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*(Google )?AI Studio\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "aistudio-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "aistudio-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "aistudio-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^AI Studio (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "zai": {
+      "name": "Z.ai",
+      "hosts": [
+        "chat.z.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Z\\.ai\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "zai-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "zai-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "zai-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Z\\.ai (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "doubao": {
+      "name": "Doubao",
+      "hosts": [
+        "www.doubao.com",
+        "doubao.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Doubao\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "doubao-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "doubao-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "doubao-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Doubao (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "arena": {
+      "name": "Arena",
+      "hosts": [
+        "arena.ai",
+        "lmarena.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Arena\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "arena-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "arena-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "arena-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Arena (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "character": {
+      "name": "Character.AI",
+      "hosts": [
+        "character.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*character\\.ai\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "character-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "character-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "character-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Character (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ],
+        "textOnly": true,
+        "handoff": "story"
+      }
+    },
+    "useai": {
+      "name": "Use.ai",
+      "hosts": [
+        "use.ai"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Use\\.ai\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "useai-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "useai-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "useai-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Use\\.ai (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "qoder": {
+      "name": "Qoder",
+      "hosts": [
+        "qoder.com"
+      ],
+      "chatPath": "^/",
+      "titleStrip": "\\s*[-|]\\s*Qoder\\s*$",
+      "read": {
+        "scroller": [
+          "main"
+        ],
+        "strategies": [
+          {
+            "id": "qoder-known-roles",
+            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "data-message-author-role"
+              },
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "qoder-prose",
+            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "qoder-markers",
+            "type": "markers",
+            "scope": "main, [role=\"main\"], [role=\"log\"]",
+            "markers": {
+              "user": "^You said:?$",
+              "assistant": "^Qoder (said|responded):?$"
+            },
+            "stripMarkerLine": true
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea[data-testid=\"composer-input\"]",
+          "[data-lexical-editor=\"true\"]",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"][role=\"textbox\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
         ]
       }
     }
