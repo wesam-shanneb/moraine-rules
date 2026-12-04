@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.04.1",
+  "version": "2026.12.04.2",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -719,7 +719,6 @@
           ".ds-virtual-list",
           "main"
         ],
-        "lazyOlder": true,
         "strategies": [
           {
             "id": "deepseek-virtual-rows",
@@ -1475,13 +1474,49 @@
       "hosts": [
         "duck.ai"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*Duck\\.ai\\s*$",
+      "chatPath": "^/(chat|$)",
+      "titleStrip": "\\s*-\\s*(DuckDuckGo|Duck\\.ai).*$",
       "read": {
         "scroller": [
+          "div:has(> div > [data-testid=\"user-message\"])",
+          "section:has([data-testid=\"duckai-chat-input\"])",
           "main"
         ],
         "strategies": [
+          {
+            "id": "duck-turns",
+            "units": "[data-testid=\"user-message\"], [id*=\"-assistant-message-\"]:not([id^=\"heading-\"]), [data-testid=\"assistant-message\"]",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[id*=\"-assistant-message-\"], [data-testid=\"assistant-message\"]",
+                "value": "assistant"
+              }
+            ]
+          },
+          {
+            "id": "duck-active-response",
+            "units": "[data-testid=\"user-message\"], [data-activeresponse=\"true\"] > :nth-child(2)",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid=\"user-message\"]",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": ".",
+                "value": "assistant"
+              }
+            ]
+          },
           {
             "id": "duck-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1530,16 +1565,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea[name=\"user-prompt\"]",
+          "[data-testid=\"duckai-chat-input\"] textarea",
+          "textarea[aria-label=\"Ask anything privately\"]",
+          "textarea"
         ]
       }
     },
@@ -1548,13 +1580,45 @@
       "hosts": [
         "pi.ai"
       ],
-      "chatPath": "^/",
+      "chatPath": "^/(talk|threads|discover)",
       "titleStrip": "\\s*[-|]\\s*Pi\\s*$",
       "read": {
         "scroller": [
+          "div.t-body-chat",
           "main"
         ],
         "strategies": [
+          {
+            "id": "pi-alignment",
+            "units": "div.t-body-chat div.break-anywhere, div.break-anywhere",
+            "outermost": true,
+            "role": [
+              {
+                "attr": "class",
+                "match": "justify-end",
+                "value": "user"
+              },
+              {
+                "matches": "div.ml-auto, .rounded-10",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "break-anywhere",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "div.max-w-full",
+                "div.rounded-10"
+              ],
+              "assistant": [
+                "div.w-full",
+                "div.whitespace-pre-wrap"
+              ]
+            }
+          },
           {
             "id": "pi-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1603,16 +1667,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea[enterkeyhint]",
+          "textarea[placeholder]:not([placeholder=\"\"])",
+          "main textarea",
+          "textarea"
         ]
       }
     },
@@ -1621,13 +1682,34 @@
       "hosts": [
         "you.com"
       ],
-      "chatPath": "^/",
+      "chatPath": "^/(search|chat)",
       "titleStrip": "\\s*[-|]\\s*You\\.com\\s*$",
       "read": {
         "scroller": [
+          "div#ydc-content-area",
           "main"
         ],
         "strategies": [
+          {
+            "id": "you-unverified",
+            "units": "[data-testid*=\"user-message\"], [data-testid=\"ai-response\"], [class*=\"aiResponse\"], .user-message, .ai-message, .bot-message",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid*=\"user-message\"], .user-message",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"ai-response\"], [class*=\"aiResponse\"], .ai-message, .bot-message",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "assistant": [
+                ".ai-message-content"
+              ]
+            }
+          },
           {
             "id": "you-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1676,16 +1758,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
+          "textarea[data-testid=\"qbInput\"]",
+          "textarea[aria-label=\"Query bar\"]",
           "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea"
         ]
       }
     },
@@ -1695,13 +1774,28 @@
         "www.phind.com",
         "phind.com"
       ],
-      "chatPath": "^/",
+      "chatPath": "^/(search|agent)",
       "titleStrip": "\\s*[-|]\\s*Phind\\s*$",
       "read": {
         "scroller": [
           "main"
         ],
         "strategies": [
+          {
+            "id": "phind-qa-pairs",
+            "units": ".chat-qa-pair .chat-question, .chat-qa-pair .chat-answer, .chat-question, .chat-answer",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".chat-question",
+                "value": "user"
+              },
+              {
+                "matches": ".chat-answer",
+                "value": "assistant"
+              }
+            ]
+          },
           {
             "id": "phind-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1750,16 +1844,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea[name=\"q\"]",
+          ".searchbox-textarea",
+          "form textarea",
+          "textarea"
         ]
       }
     },
@@ -1768,13 +1859,59 @@
       "hosts": [
         "huggingface.co"
       ],
-      "chatPath": "^/chat",
-      "titleStrip": "\\s*[-|]\\s*HuggingChat\\s*$",
+      "chatPath": "^/chat/conversation/",
+      "titleStrip": "\\s*[-|]\\s*HuggingChat.*$",
       "read": {
         "scroller": [
+          "div.overflow-y-auto[aria-label=\"Conversation messages\"]",
           "main"
         ],
         "strategies": [
+          {
+            "id": "hf-message-ids",
+            "units": "[data-message-id][data-message-role=\"assistant\"], [data-message-id][data-message-type=\"user\"]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "matches": "[data-message-type=\"user\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-message-role=\"assistant\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "p.disabled",
+                "p[class*=\"whitespace-break-spaces\"]"
+              ],
+              "assistant": [
+                ".prose"
+              ]
+            }
+          },
+          {
+            "id": "hf-message-ids-whole",
+            "units": "[data-message-id][data-message-role=\"assistant\"], [data-message-id][data-message-type=\"user\"]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "matches": "[data-message-type=\"user\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-message-role=\"assistant\"]",
+                "value": "assistant"
+              }
+            ]
+          },
           {
             "id": "huggingface-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1823,16 +1960,16 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
+          "input[type=\"file\"][multiple][aria-label=\"Upload file\"]",
+          "form input[type=\"file\"]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "form[aria-label=\"file dropzone\"] textarea",
+          "textarea[role=\"combobox\"]",
+          "textarea[placeholder*=\"Ask anything\"]",
+          "form textarea",
+          "textarea"
         ]
       }
     },
@@ -1842,13 +1979,57 @@
         "notebook.google.com",
         "notebooklm.google.com"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*(Gemini )?Notebook(LM)?\\s*$",
+      "chatPath": "^/notebook/",
+      "titleStrip": "\\s*-\\s*(Gemini Notebook|NotebookLM)\\s*$",
       "read": {
         "scroller": [
+          "chat-panel [class*=\"overflow\"]",
+          "chat-panel",
           "main"
         ],
         "strategies": [
+          {
+            "id": "notebooklm-messages",
+            "units": "chat-message, .individual-message",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".from-user-container, .from-user-message-card-content",
+                "value": "user"
+              },
+              {
+                "matches": ".to-user-container, .to-user-message-inner-content",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                ".message-text-content",
+                ".message-content"
+              ]
+            }
+          },
+          {
+            "id": "notebooklm-containers",
+            "units": ".from-user-container, .to-user-container",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".from-user-container",
+                "value": "user"
+              },
+              {
+                "matches": ".to-user-container",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                ".message-text-content",
+                ".message-content"
+              ]
+            }
+          },
           {
             "id": "notebooklm-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1897,16 +2078,12 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea.query-box-input",
+          "chat-panel textarea",
+          "textarea"
         ]
       }
     },
@@ -1915,13 +2092,66 @@
       "hosts": [
         "aistudio.google.com"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*(Google )?AI Studio\\s*$",
+      "chatPath": "^/(app/)?prompts/",
+      "titleStrip": "\\s*\\|\\s*Google AI Studio\\s*$",
       "read": {
         "scroller": [
+          "ms-autoscroll-container",
+          ".chat-container",
+          "ms-chat-session [class*=\"overflow\"]",
           "main"
         ],
         "strategies": [
+          {
+            "id": "aistudio-turns",
+            "units": "ms-chat-turn",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "matches": "[data-turn-role=\"User\"], .chat-turn-container.user, .user-prompt-container",
+                "value": "user"
+              },
+              {
+                "matches": "[data-turn-role=\"Model\"], .chat-turn-container.model, .model-prompt-container",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".turn-content",
+                "ms-prompt-chunk"
+              ],
+              "assistant": [
+                "ms-text-chunk:not(ms-thought-chunk *):last-of-type",
+                "ms-text-chunk:not(ms-thought-chunk *)",
+                ".turn-content"
+              ]
+            }
+          },
+          {
+            "id": "aistudio-containers",
+            "units": ".user-prompt-container, .model-prompt-container, [data-turn-role]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".user-prompt-container, [data-turn-role=\"User\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".model-prompt-container, [data-turn-role=\"Model\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "assistant": [
+                "ms-text-chunk:not(ms-thought-chunk *):last-of-type",
+                ".turn-content"
+              ]
+            }
+          },
           {
             "id": "aistudio-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -1970,31 +2200,88 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea[formcontrolname=\"promptText\"]",
+          "textarea[aria-label=\"Enter a prompt\"]",
+          "ms-prompt-box textarea",
+          "textarea[placeholder*=\"Start typing\"]",
+          "textarea"
         ]
       }
     },
     "zai": {
       "name": "Z.ai",
       "hosts": [
-        "chat.z.ai"
+        "chat.z.ai",
+        "zchat.z.ai"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*Z\\.ai\\s*$",
+      "chatPath": "^/(c|s)/",
+      "titleStrip": "\\s*[|·-]\\s*(Z\\.ai.*|GLM.*|Open WebUI)\\s*$",
       "read": {
         "scroller": [
+          "#chat-container #messages-container",
+          "#chat-container .overflow-y-scroll",
           "main"
         ],
         "strategies": [
+          {
+            "id": "zai-openwebui",
+            "units": "#messages-container [id^=\"message-\"]:not([id$=\"-content\"]), [id^=\"message-\"].user-message, [id^=\"message-\"]:has(.chat-assistant)",
+            "outermost": true,
+            "key": {
+              "attr": "id"
+            },
+            "role": [
+              {
+                "matches": ".chat-user",
+                "value": "user"
+              },
+              {
+                "attr": "class",
+                "match": "user-message",
+                "value": "user"
+              },
+              {
+                "matches": ".chat-assistant",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".chat-user .whitespace-pre-wrap",
+                ".chat-user .markdown-prose",
+                ".chat-user"
+              ],
+              "assistant": [
+                "#response-content-container",
+                ".chat-assistant .markdown-prose",
+                ".markdown-prose:not(.chat-user)"
+              ]
+            }
+          },
+          {
+            "id": "zai-roles",
+            "units": ".chat-user, .chat-assistant",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".chat-user",
+                "value": "user"
+              },
+              {
+                "matches": ".chat-assistant",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "assistant": [
+                "#response-content-container",
+                ".markdown-prose"
+              ]
+            }
+          },
           {
             "id": "zai-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -2043,16 +2330,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
+          ".messageInputContainer input[type=\"file\"]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea#chat-input",
+          ".messageInputContainer textarea",
+          "textarea"
         ]
       }
     },
@@ -2062,13 +2346,76 @@
         "www.doubao.com",
         "doubao.com"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*Doubao\\s*$",
+      "chatPath": "^/(chat|share)",
+      "titleStrip": "\\s*[-|]?\\s*(豆包|Doubao)\\s*$",
       "read": {
         "scroller": [
+          "[class*=\"v_list_scroller\"]",
           "main"
         ],
         "strategies": [
+          {
+            "id": "doubao-message-ids",
+            "units": "[data-message-id]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "attr": "class",
+                "match": "justify-end",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"send_message\"], [class*=\"send-msg-bubble\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".flow-markdown-body, .md-box-root, [data-testid=\"receive_message\"], [class*=\"receive-msg-bubble\"]",
+                "value": "assistant"
+              },
+              {
+                "attr": "data-message-id",
+                "match": ".",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".whitespace-pre-wrap.wrap-anywhere",
+                "[data-testid=\"message_text_content\"]",
+                ".md-box-root"
+              ],
+              "assistant": [
+                ".flow-markdown-body",
+                ".md-box-root",
+                "[data-testid=\"message_text_content\"]"
+              ]
+            }
+          },
+          {
+            "id": "doubao-testids",
+            "units": "[data-testid=\"union_message\"], [data-testid=\"send_message\"], [data-testid=\"receive_message\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid=\"send_message\"], [class*=\"send-msg-bubble\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"receive_message\"], [class*=\"receive-msg-bubble\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "[data-testid=\"message_text_content\"]",
+                ".flow-markdown-body",
+                ".md-box-root"
+              ]
+            }
+          },
           {
             "id": "doubao-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -2117,16 +2464,18 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
+          "div[data-testid=\"chat_input\"] input[data-testid=\"upload-file-input\"]",
+          "input[data-testid=\"upload-file-input\"]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
+          "[data-guidance-input-boundary] [contenteditable=\"true\"][role=\"textbox\"]",
+          ".tiptap.ProseMirror[contenteditable=\"true\"]",
+          "[data-slate-editor=\"true\"]",
+          "textarea[data-testid=\"chat_input_input\"]",
+          "textarea.semi-input-textarea",
           "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          "textarea"
         ]
       }
     },
@@ -2136,13 +2485,59 @@
         "arena.ai",
         "lmarena.ai"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*Arena\\s*$",
+      "chatPath": "^/(c|agent|battle|text)",
+      "titleStrip": "\\s*[-|]\\s*(LM)?Arena(\\.ai)?\\s*$",
       "read": {
         "scroller": [
+          "ol[data-perf-target=\"transcript\"]",
           "main"
         ],
         "strategies": [
+          {
+            "id": "arena-chat",
+            "reverse": true,
+            "units": "div.group.self-end, [data-user-message-body-row], [data-agent-transcript-message], div[class*=\"bg-surface-primary\"][class*=\"flex-col\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".self-end, [class*=\"justify-end\"], [data-user-message-body-row]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose, #response-content-container, [data-agent-transcript-message]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "div.prose:not([data-state] *)",
+                "#response-content-container",
+                ".prose"
+              ]
+            }
+          },
+          {
+            "id": "arena-transcript-items",
+            "reverse": true,
+            "units": "ol[data-perf-target=\"transcript\"] > li",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".self-end, [class*=\"justify-end\"]",
+                "value": "user"
+              },
+              {
+                "matches": ".prose",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "div.prose:not([data-state] *)",
+                ".prose"
+              ]
+            }
+          },
           {
             "id": "arena-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -2191,16 +2586,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
+          ".editor-content .tiptap.ProseMirror",
+          ".tiptap.ProseMirror[contenteditable=\"true\"]",
+          "[contenteditable=\"true\"]",
+          "textarea"
         ]
       }
     },
@@ -2209,13 +2601,39 @@
       "hosts": [
         "character.ai"
       ],
-      "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*character\\.ai\\s*$",
+      "chatPath": "^/chat",
+      "titleStrip": "\\s*[-|]\\s*Character\\.AI\\s*$",
       "read": {
         "scroller": [
+          "#chat-messages",
           "main"
         ],
         "strategies": [
+          {
+            "id": "character-turns",
+            "reverse": true,
+            "units": "#chat-messages > .group",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".flex-row-reverse, .items-end",
+                "value": "user"
+              },
+              {
+                "matches": ".cai-badge, .items-start",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                ".swiper-slide-active [data-testid=\"completed-message\"] .prose",
+                "[data-testid=\"completed-message\"] .prose",
+                ".swiper-slide-active .prose",
+                ".prose",
+                "p[node]"
+              ]
+            }
+          },
           {
             "id": "character-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -2264,33 +2682,49 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
+          "#chat-input-textarea",
+          "textarea[placeholder=\"Message\"]",
           "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea",
-          "[contenteditable=\"true\"]"
-        ],
-        "textOnly": true,
-        "handoff": "story"
+          "textarea"
+        ]
       }
     },
     "useai": {
       "name": "Use.ai",
       "hosts": [
-        "use.ai"
+        "use.ai",
+        "www.use.ai"
       ],
       "chatPath": "^/",
-      "titleStrip": "\\s*[-|]\\s*Use\\.ai\\s*$",
+      "titleStrip": "\\s*[-–|]\\s*Use AI\\s*$",
       "read": {
         "scroller": [
           "main"
         ],
         "strategies": [
+          {
+            "id": "useai-testids",
+            "units": "[data-testid=\"message-user\"], [data-testid=\"message-assistant\"]",
+            "outermost": true,
+            "role": [
+              {
+                "matches": "[data-testid=\"message-user\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"message-assistant\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "any": [
+                "[data-testid=\"message-content\"]"
+              ]
+            }
+          },
           {
             "id": "useai-known-roles",
             "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
@@ -2339,16 +2773,11 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
-          "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
-          "textarea[data-testid=\"composer-input\"]",
-          "[data-lexical-editor=\"true\"]",
-          "div.ProseMirror[contenteditable=\"true\"]",
-          "div[contenteditable=\"true\"][role=\"textbox\"]",
           "textarea",
-          "[contenteditable=\"true\"]"
+          "div[contenteditable=\"true\"][role=\"textbox\"]"
         ]
       }
     },
