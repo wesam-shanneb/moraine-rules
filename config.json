@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.04.4",
+  "version": "2026.12.06.1",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -1766,92 +1766,6 @@
           "textarea[data-testid=\"qbInput\"]",
           "textarea[aria-label=\"Query bar\"]",
           "div[contenteditable=\"true\"][role=\"textbox\"]",
-          "textarea"
-        ]
-      }
-    },
-    "phind": {
-      "name": "Phind",
-      "hosts": [
-        "www.phind.com",
-        "phind.com"
-      ],
-      "chatPath": "^/(search|agent)",
-      "titleStrip": "\\s*[-|]\\s*Phind\\s*$",
-      "read": {
-        "scroller": [
-          "main"
-        ],
-        "strategies": [
-          {
-            "id": "phind-qa-pairs",
-            "units": ".chat-qa-pair .chat-question, .chat-qa-pair .chat-answer, .chat-question, .chat-answer",
-            "outermost": true,
-            "role": [
-              {
-                "matches": ".chat-question",
-                "value": "user"
-              },
-              {
-                "matches": ".chat-answer",
-                "value": "assistant"
-              }
-            ]
-          },
-          {
-            "id": "phind-known-roles",
-            "units": "[data-message-author-role], [data-testid=\"user-message\"], [data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
-            "outermost": true,
-            "role": [
-              {
-                "attr": "data-message-author-role"
-              },
-              {
-                "matches": "[data-testid=\"user-message\"]",
-                "value": "user"
-              },
-              {
-                "matches": "[data-testid=\"assistant-message\"], [data-testid=\"ai-message\"], [data-testid=\"copilot-message\"]",
-                "value": "assistant"
-              }
-            ]
-          },
-          {
-            "id": "phind-prose",
-            "units": "[data-testid*=\"user-message\"], [data-testid*=\"human\"], [data-testid*=\"query\"], .prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
-            "outermost": true,
-            "role": [
-              {
-                "matches": "[data-testid*=\"user\"], [data-testid*=\"human\"], [data-testid*=\"query\"]",
-                "value": "user"
-              },
-              {
-                "matches": ".prose, [class*=\"markdown\"], [class*=\"Markdown\"]",
-                "value": "assistant"
-              }
-            ]
-          },
-          {
-            "id": "phind-markers",
-            "type": "markers",
-            "scope": "main, [role=\"main\"], [role=\"log\"]",
-            "markers": {
-              "user": "^You said:?$",
-              "assistant": "^Phind (said|responded):?$"
-            },
-            "stripMarkerLine": true
-          }
-        ]
-      },
-      "drop": {
-        "maxFiles": 10,
-        "fileInput": [
-          "input[type=\"file\"]"
-        ],
-        "composer": [
-          "textarea[name=\"q\"]",
-          ".searchbox-textarea",
-          "form textarea",
           "textarea"
         ]
       }
