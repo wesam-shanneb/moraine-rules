@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moraine privacy policy</title>
-<meta name="description" content="Privacy policy for Moraine, a Chrome extension that moves conversations between AI chat sites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#ffffff;--ink:#0e1a17;--muted:#3a4a45;--brand:#0f6b5a;--box:#e3f1ec;--line:#d9e0dc}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1a17;--ink:#eef3f1;--muted:#b9c8c3;--brand:#7fd1b9;--box:#16302a;--line:#2e4540}}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a17);--ink:light-dark(#0e1a17,#eef3f1);--muted:light-dark(#3a4a45,#b9c8c3);--brand:light-dark(#0f6b5a,#7fd1b9);--box:light-dark(#e3f1ec,#16302a);--line:light-dark(#d9e0dc,#2e4540)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:720px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 72px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:28px}
-h1,h2{line-height:1.15;margin:0}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px 'Space Grotesk',Inter,sans-serif;color:var(--ink);margin-bottom:28px}
+h1,h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,6vw,44px)}
 h2{font-size:22px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
 p,ul{margin:12px 0 0}
@@ -28,41 +28,49 @@ strong{font-weight:600}
 <main>
 <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#0F6B5A"/><path d="M4 21 L11 9 L15 15.5 L18.5 11 L26 21 Z" fill="#F5F7F4"/><rect x="6.5" y="23" width="17" height="2" rx="1" fill="#7FD1B9"/></svg>Moraine</div>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated November 26, 2026. Moraine is a Chrome extension made in Berkeley, California. Questions: <a href="mailto:moraineextension@gmail.com">moraineextension@gmail.com</a>.</p>
+<p class="meta">Last updated December 7, 2026, for Moraine version 1.5.8. Moraine is a browser extension made in Berkeley, California. Questions: <a href="mailto:moraineextension@gmail.com">moraineextension@gmail.com</a>.</p>
 
-<div class="short"><p><strong>The short version:</strong> Moraine reads the conversation you choose to move, inside your browser, and keeps it in your browser's own storage until the other tab picks it up. It never leaves your computer. We don't receive it, store it on any server, or see it, and there is no analytics or tracking in the extension.</p></div>
+<div class="short"><p><strong>The short version:</strong> Moraine reads the conversation you choose to move, with its files and images, inside your browser, and keeps it in your browser's own storage until the other tab picks it up. We don't receive it, store it on any server, or see it. There is no analytics or tracking in the extension, and no account.</p></div>
+
+<h2>Where it runs</h2>
+<p>Moraine runs only on the AI chat sites it supports: ChatGPT (chatgpt.com, chat.openai.com), Claude (claude.ai), Gemini (gemini.google.com), Grok (grok.com), Perplexity, Microsoft Copilot, DeepSeek, Le Chat by Mistral, Poe, Meta AI, Qwen, Kimi, Duck.ai, Pi, You.com, HuggingChat, Gemini Notebook (NotebookLM), Google AI Studio, Z.ai, Doubao, Arena, Character.AI, Use.ai, Qoder and Lumo by Proton. It does nothing on any other website.</p>
 
 <h2>What the extension reads</h2>
-<p>Moraine runs only on the AI chat sites it supports: chatgpt.com, chat.openai.com, claude.ai, gemini.google.com and grok.com. On those pages it reads the open conversation so it can move it to the other AI when you drag it, and it counts the tokens in the conversation and in the message you're typing. All of this happens inside your browser.</p>
+<ul>
+<li><strong>The open conversation,</strong> when you start a move, copy or save. It reads the messages, the images and the names of attached files, and counts the tokens in the conversation and in the message you're typing.</li>
+<li><strong>The site's own copy of the conversation,</strong> on Claude and ChatGPT. A long chat isn't fully shown on the page, so Moraine asks that site for its own record of the same conversation, using the sign-in already in your browser, the same way the page itself does. That's how it gets every message and the files in the chat. On ChatGPT this uses the session token the site gives your browser; Moraine uses it only for these requests to ChatGPT, keeps it in memory for a few minutes, and never stores it or sends it anywhere else.</li>
+</ul>
 
 <h2>What it stores, and where</h2>
 <ul>
-<li><strong>A chat you're moving</strong> is held in your browser's extension storage so the other tab can pick it up. Older copies are cleared automatically the next time you move a chat, and everything is removed if you uninstall Moraine.</li>
-<li><strong>Your settings:</strong> where the panel sits, its size, whether it is minimized, whether you chose Full chat or Brief, and what you want to happen when a chat arrives.</li>
+<li><strong>A chat you're moving,</strong> with its files and images, is held in your browser's extension storage so the other tab can pick it up. Old copies are cleared automatically: each time you move a chat, any chat older than 10 minutes and any file older than 40 minutes is deleted. Everything is removed if you uninstall Moraine.</li>
+<li><strong>Your settings:</strong> where the panel sits, its size, whether it is minimized, and whether you chose Full chat or Brief.</li>
 <li><strong>Reader status:</strong> which reading method worked on each site, so the panel can show a green, amber or red light. This contains no chat text.</li>
 </ul>
 
 <h2>What goes over the internet</h2>
 <ul>
-<li><strong>Images in your chat:</strong> to attach them, Moraine downloads them from the AI service where they're already stored, using your existing sign-in. They go straight into the other tab, never to us.</li>
-<li><strong>Nothing else.</strong> This version makes no other network requests. If a later version downloads updated rules for reading the AI sites, that request will contain no chat content and no personal information, and this policy will say so first.</li>
-<li><strong>Problem reports:</strong> only if you click "Report a problem" and choose to send it to us. A report describes the page's layout and never includes your chat text.</li>
+<li><strong>Your own chat, files and images,</strong> fetched from the AI site you're on, or from the file storage that site points to, using your existing sign-in. They go straight into the other AI tab, never to us.</li>
+<li><strong>Reading rules.</strong> About twice a day Moraine downloads a public file from GitHub (raw.githubusercontent.com) that describes how each AI site lays out its page, so Moraine keeps working when a site changes. The request sends no cookies, no identifier and nothing about you or your chats. Like any web request, it reaches GitHub from your internet address. The file contains layout rules only, never code.</li>
+<li><strong>Voice, only if you use it.</strong> If you say where to move a chat (the microphone button or Alt+Shift+M), Chrome's built-in speech recognition turns your words into text. Where your Chrome can do this on your device, the audio stays on your device. Where it can't, Moraine asks first, and if you agree, Chrome sends the audio to Google's speech service, under Google's privacy policy. Moraine itself never receives, stores or sends your audio.</li>
+<li><strong>Problem reports:</strong> only if you click "Report a problem". It copies a description of the page's layout, never your chat text, for you to email to us yourself.</li>
+<li><strong>Nothing else.</strong> Moraine sends no other requests.</li>
 </ul>
 
 <h2>How the information is used and shared</h2>
-<p>The conversation Moraine reads is used for one thing: moving it to the AI chat you drop it on, and showing you its token count first. It is not shared with us or with anyone else. The only place it goes is the AI site you choose to drop it on, when you press Send there yourself.</p>
+<p>The conversation Moraine reads is used for one thing: moving it, or copying or saving it, as you asked, and showing you its token count first. It is not shared with us or with anyone else. The only place it goes is the AI site you choose to drop it on, and nothing is sent there until you press Send yourself.</p>
 
-<h2>When you buy</h2>
-<p>Moraine is free to use. If you buy a paid plan, payment is handled by Stripe. We receive your name, email address and what you bought, and use them only to deliver your purchase, send updates you've signed up for, and give support. We never see your full card number.</p>
+<h2>Payments</h2>
+<p>Moraine is free, and this version takes no payments and collects no payment details. If paid plans are offered later, this policy will be updated first to say how payment works and what is collected.</p>
 
 <h2>What we never do</h2>
 <p>We don't sell or rent your information, use it for advertising, or use your conversations for anything at all. We don't use or transfer any data to determine creditworthiness or for lending.</p>
 
 <h2>Your choices</h2>
-<p>You can uninstall Moraine at any time, which removes everything it stored. To have your purchase records deleted, email <a href="mailto:moraineextension@gmail.com">moraineextension@gmail.com</a> and we'll do it within 30 days, except where the law requires us to keep tax records.</p>
+<p>You can uninstall Moraine at any time, which removes everything it stored. Voice is optional, and you can block the microphone for Moraine in Chrome at any time. Questions or requests: <a href="mailto:moraineextension@gmail.com">moraineextension@gmail.com</a>.</p>
 
 <h2>Changes</h2>
-<p>If this policy changes, we'll update the date at the top. If a change is significant, we'll tell customers by email first.</p>
+<p>If this policy changes, we'll update the date at the top. Earlier versions of this policy are kept in the history of the page's public GitHub repository.</p>
 </main>
 </body>
 </html>
