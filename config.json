@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.06.1",
+  "version": "2026.12.07.1",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -2767,6 +2767,97 @@
           "div[contenteditable=\"true\"][role=\"textbox\"]",
           "textarea",
           "[contenteditable=\"true\"]"
+        ]
+      }
+    },
+    "lumo": {
+      "name": "Lumo",
+      "hosts": [
+        "lumo.proton.me"
+      ],
+      "chatPath": "/c/[0-9a-f]{8}-",
+      "titleStrip": "^\\s*Lumo\\b.*$",
+      "read": {
+        "scroller": [
+          ".lumo-message-chain"
+        ],
+        "strategies": [
+          {
+            "id": "lumo-message-role",
+            "units": "[data-message-role]",
+            "outermost": true,
+            "key": {
+              "attr": "data-message-id"
+            },
+            "role": [
+              {
+                "attr": "data-message-role"
+              }
+            ],
+            "body": {
+              "user": [
+                ".lumo-markdown",
+                ".whitespace-pre-line"
+              ],
+              "assistant": [
+                ".progressive-markdown-content",
+                ".markdown-rendering"
+              ]
+            }
+          },
+          {
+            "id": "lumo-containers",
+            "units": ".user-msg-container, .assistant-msg-container",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".user-msg-container",
+                "value": "user"
+              },
+              {
+                "matches": ".assistant-msg-container",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                ".lumo-markdown"
+              ],
+              "assistant": [
+                ".progressive-markdown-content",
+                ".markdown-rendering"
+              ]
+            }
+          },
+          {
+            "id": "lumo-markdown",
+            "units": ".lumo-chat-item .lumo-markdown, .lumo-chat-item .progressive-markdown-content",
+            "outermost": true,
+            "role": [
+              {
+                "matches": ".lumo-markdown",
+                "value": "user"
+              },
+              {
+                "matches": ".progressive-markdown-content",
+                "value": "assistant"
+              }
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "maxFiles": 10,
+        "fileInput": [
+          "input#emptyFileCardInput",
+          "section[aria-label] input[type=\"file\"]",
+          "input[type=\"file\"]"
+        ],
+        "composer": [
+          "textarea.composer",
+          "section[aria-label] textarea",
+          "div.ProseMirror[contenteditable=\"true\"]",
+          "textarea"
         ]
       }
     }
