@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.07.1",
+  "version": "2026.12.09.1",
   "platforms": {
     "chatgpt": {
       "name": "ChatGPT",
@@ -561,15 +561,46 @@
         "copilot.cloud.microsoft",
         "m365.cloud.microsoft"
       ],
-      "chatPath": "^/(chats?|pages)/",
+      "chatPath": "^/(chats?|pages)(/|$)",
       "titleStrip": "^(Microsoft )?Copilot:\\s*|\\s*[-|]\\s*(Microsoft )?Copilot\\s*$|\\s*[-|]?\\s*Your AI companion\\s*$",
       "read": {
         "scroller": [
+          "#llm-web-ui-messageList-scrollable-container",
           "div[role=\"feed\"]",
           "main"
         ],
         "scrollTopLoads": true,
         "strategies": [
+          {
+            "id": "copilot-m365",
+            "units": "[data-testid=\"chatQuestion\"], [data-testid=\"copilot-message-div\"]",
+            "outermost": true,
+            "key": {
+              "attrs": [
+                "id",
+                "data-message-id"
+              ]
+            },
+            "role": [
+              {
+                "matches": "[data-testid=\"chatQuestion\"]",
+                "value": "user"
+              },
+              {
+                "matches": "[data-testid=\"copilot-message-div\"]",
+                "value": "assistant"
+              }
+            ],
+            "body": {
+              "user": [
+                "[data-testid=\"chatOutput\"]"
+              ],
+              "assistant": [
+                "[data-testid=\"markdown-reply\"]",
+                "[data-testid=\"copilot-message-reply-div\"]"
+              ]
+            }
+          },
           {
             "id": "copilot-data-content",
             "units": "[data-content=\"user-message\"], [data-content=\"ai-message\"]",
@@ -694,10 +725,13 @@
       "drop": {
         "maxFiles": 10,
         "fileInput": [
+          "input#upload-file-button",
           "input[type=\"file\"][multiple]",
           "input[type=\"file\"]"
         ],
         "composer": [
+          "span[role=\"textbox\"][data-lexical-editor=\"true\"]",
+          "#m365-chat-editor-target-element",
           "textarea#userInput",
           "textarea[data-testid=\"composer-input\"]",
           "textarea[placeholder*=\"Message Copilot\"]",
